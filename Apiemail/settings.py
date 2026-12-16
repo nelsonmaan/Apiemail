@@ -136,13 +136,36 @@ if os.environ.get("RAILWAY_ENVIRONMENT_NAME"):
     }
 else:
     # Running locally
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
-        }
-    }
+    # DATABASES = {
+    #     'default': {
+    #         'ENGINE': 'django.db.backends.sqlite3',
+    #         'NAME': BASE_DIR / 'db.sqlite3',
+    #     }
+    # }
 
+
+
+    if os.environ.get("RAILWAY_ENVIRONMENT_NAME"):
+        # Production: PostgreSQL on Railway
+        DATABASES = {
+            'default': {
+                'ENGINE': 'django.db.backends.postgresql',
+                'NAME': os.environ['PGDATABASE'],
+                'USER': os.environ['PGUSER'],
+                'PASSWORD': os.environ['PGPASSWORD'],
+                'HOST': os.environ['PGHOST'],
+                'PORT': os.environ['PGPORT'],
+            }
+        }
+
+    else:
+        # Development: SQLite3
+        DATABASES = {
+            'default': {
+                'ENGINE': 'django.db.backends.sqlite3',
+                'NAME': BASE_DIR / 'db.sqlite3',
+            }
+        }
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
 
