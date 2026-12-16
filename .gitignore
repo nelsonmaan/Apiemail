@@ -12,6 +12,8 @@ env/
 media/
 staticfiles/
 
+requirements.txt
+
 # Environment variables
 .env
 

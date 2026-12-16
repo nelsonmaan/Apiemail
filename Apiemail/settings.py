@@ -13,8 +13,6 @@ env = environ.Env()
 # Read .env file
 environ.Env.read_env(env_file=os.path.join(BASE_DIR, ".env"))
 
-
-
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
 
