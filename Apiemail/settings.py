@@ -19,7 +19,7 @@ environ.Env.read_env(env_file=os.path.join(BASE_DIR, ".env"))
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = env("SECRET_KEY") 
+SECRET_KEY = os.environ.get("SECRET_KEY") 
 
 
 # --------------------------------------------------
@@ -30,30 +30,37 @@ SECRET_KEY = env("SECRET_KEY")
 EMAILJS_API_URL = (
     'https://api.emailjs.com/api/v1.0/email/send'
 )
-EMAILJS_SERVICE_ID=env("EMAILJS_SERVICE_ID")
-EMAILJS_TEMPLATE_ID=env("EMAILJS_TEMPLATE_ID")
-EMAILJS_PUBLIC_KEY=env("EMAILJS_PUBLIC_KEY")
-EMAILJS_PRIVATE_KEY = env("EMAILJS_PRIVATE_KEY")
+EMAILJS_SERVICE_ID=os.environ.get("EMAILJS_SERVICE_ID")
+EMAILJS_TEMPLATE_ID=os.environ.get("EMAILJS_TEMPLATE_ID")
+EMAILJS_PUBLIC_KEY=os.environ.get("EMAILJS_PUBLIC_KEY")
+EMAILJS_PRIVATE_KEY = os.environ.get("EMAILJS_PRIVATE_KEY")
 
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 
 
-ALLOWED_HOSTS = env.list(
-    "ALLOWED_HOSTS",
-    default=[
-        "localhost",
-        "127.0.0.1",
-        "127.0.0.1:8000",
-        ".ngrok-free.app",
-        "cometmaan.com",
-        "www.cometmaan.com",
-        "www.cometmaan.ca",
-        "127.0.0.1:*",
-        "cometmaan-production.up.railway.app"
-    ]
-)
+# ALLOWED_HOSTS = env.list(
+#     "ALLOWED_HOSTS",
+#     default=[
+#         "localhost",
+#         "127.0.0.1",
+#         "127.0.0.1:8000",
+#         ".ngrok-free.app",
+#         "cometmaan.com",
+#         "www.cometmaan.com",
+#         "www.cometmaan.ca",
+#         "127.0.0.1:*",
+#         "cometmaan-production.up.railway.app"
+#     ]
+# )
+
+#for Railway production settings
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get("ALLOWED_HOSTS", "").split(",")
+    if host.strip()
+]
 
 
 # Application definition
@@ -72,6 +79,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -104,13 +112,36 @@ WSGI_APPLICATION = "Apiemail.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
-}
+# DATABASES = {
+#     "default": {
+#         "ENGINE": "django.db.backends.sqlite3",
+#         "NAME": BASE_DIR / "db.sqlite3",
+#     }
+# }
 
+
+import os
+
+if os.environ.get("RAILWAY_ENVIRONMENT_NAME"):
+    # Running on Railway
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.environ['PGDATABASE'],
+            'USER': os.environ['PGUSER'],
+            'PASSWORD': os.environ['PGPASSWORD'],
+            'HOST': os.environ['PGHOST'],
+            'PORT': os.environ['PGPORT'],
+        }
+    }
+else:
+    # Running locally
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
@@ -181,5 +212,12 @@ SESSION_SAVE_EVERY_REQUEST = True
 # (Add production domains later)
 # --------------------------------------------------
 
-CSRF_TRUSTED_ORIGINS = []
+CSRF_TRUSTED_ORIGINS = [
+    "https://" + host
+    for host in ALLOWED_HOSTS
+]
+
+CSRF_COOKIE_SECURE = True
+SESSION_COOKIE_SECURE = True
+
 
