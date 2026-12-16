@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ApiEmail</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+
+<body class="bg-slate-100 min-h-screen">
+
+{% include "navbar.html" %}
+
+<div class="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-12 sm:px-6 lg:px-8">
+  <div class="w-full max-w-lg space-y-8 bg-white p-8 rounded-xl shadow-md border border-gray-100">
+
+    <!-- Header & Logout Action -->
+    <div class="flex items-start justify-between gap-4 border-b border-gray-100 pb-6">
+      <div>
+        <h2 class="text-3xl font-bold tracking-tight text-gray-900">
+          Contact
+        </h2>
+        <p class="mt-1.5 text-sm text-gray-600">
+          Send us a message and we'll get back to you
+        </p>
+      </div>
+
+      <form action="{% url 'logout' %}" method="post" class="shrink-0">
+        {% csrf_token %}
+        <button
+          type="submit"
+          class="rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 transition-colors cursor-pointer"
+        >
+          Logout
+        </button>
+      </form>
+    </div>
+
+    <!-- Confirmation Banner -->
+    {% if message_sent %}
+      <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+        Email Sent Successfully!
+      </div>
+    {% endif %}
+
+    <!-- Contact Form -->
+    <form method="post" class="space-y-6">
+      {% csrf_token %}
+
+      <!-- Styles <p>, <label>, <input>, <textarea>, <select>, helptext, and error lists -->
+      <div class="space-y-4
+                  [&_p]:flex [&_p]:flex-col [&_p]:gap-1.5
+                  [&_label]:text-sm [&_label]:font-medium [&_label]:text-gray-700
+                  [&_input]:w-full [&_input]:rounded-lg [&_input]:border [&_input]:border-gray-300
+                  [&_input]:px-3.5 [&_input]:py-2.5 [&_input]:text-gray-900 [&_input]:shadow-sm
+                  [&_input:focus]:border-indigo-600 [&_input:focus]:outline-none [&_input:focus]:ring-2 [&_input:focus]:ring-indigo-600/20
+                  [&_textarea]:w-full [&_textarea]:min-h-32 [&_textarea]:rounded-lg [&_textarea]:border [&_textarea]:border-gray-300
+                  [&_textarea]:px-3.5 [&_textarea]:py-2.5 [&_textarea]:text-gray-900 [&_textarea]:shadow-sm
+                  [&_textarea:focus]:border-indigo-600 [&_textarea:focus]:outline-none [&_textarea:focus]:ring-2 [&_textarea:focus]:ring-indigo-600/20
+                  [&_select]:w-full [&_select]:rounded-lg [&_select]:border [&_select]:border-gray-300
+                  [&_select]:bg-white [&_select]:px-3.5 [&_select]:py-2.5 [&_select]:text-gray-900 [&_select]:shadow-sm
+                  [&_select:focus]:border-indigo-600 [&_select:focus]:outline-none [&_select:focus]:ring-2 [&_select:focus]:ring-indigo-600/20
+                  [&_.helptext]:text-xs [&_.helptext]:text-gray-500 [&_.helptext]:leading-relaxed
+                  [&_ul.errorlist]:text-sm [&_ul.errorlist]:text-red-600 [&_ul.errorlist]:list-none [&_ul.errorlist]:p-0">
+        {{ form.as_p }}
+      </div>
+
+      <button
+        type="submit"
+        class="w-full flex justify-center rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 transition-colors cursor-pointer"
+      >
+        Send Email
+      </button>
+    </form>
+
+    <!-- Return Home Action -->
+    <div class="pt-2 text-center">
+      <a
+        href="/"
+        class="inline-flex items-center justify-center rounded-lg bg-green-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-green-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 transition-colors"
+      >
+        Return Home
+      </a>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
