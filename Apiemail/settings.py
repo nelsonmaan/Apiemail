@@ -37,7 +37,7 @@ EMAILJS_PRIVATE_KEY = env("EMAILJS_PRIVATE_KEY")
 
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 
 ALLOWED_HOSTS = env.list(
